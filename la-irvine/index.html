@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LA to Irvine Map</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+    }
+
+    .wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      padding: 14px 18px;
+      background: white;
+      border-bottom: 1px solid #dbe3ef;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+      z-index: 1000;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #16324f;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      color: #4a6178;
+      font-size: 13px;
+    }
+
+    #map {
+      flex: 1;
+      width: 100%;
+    }
+
+    .leaflet-popup-content {
+      font-size: 14px;
+    }
+
+    .legend {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      z-index: 1000;
+      font-size: 13px;
+      color: #234;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .legend-row:first-child {
+      margin-top: 0;
+    }
+
+    .swatch-circle {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #2563eb;
+      border: 2px solid white;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+
+    .swatch-line {
+      width: 22px;
+      height: 0;
+      border-top: 3px solid #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Los Angeles to Irvine</h1>
+      <p>Interactive map with blue circle markers and route line.</p>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-row"><span class="swatch-circle"></span><span>Blue circle markers</span></div>
+    <div class="legend-row"><span class="swatch-line"></span><span>Route line</span></div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const la = [34.0522, -118.2437];
+    const irvine = [33.6846, -117.8265];
+
+    const map = L.map('map', {
+      zoomControl: true,
+      scrollWheelZoom: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const blueCircleStyle = {
+      radius: 9,
+      color: '#1d4ed8',
+      weight: 2,
+      fillColor: '#2563eb',
+      fillOpacity: 0.95
+    };
+
+    const laMarker = L.circleMarker(la, blueCircleStyle)
+      .addTo(map)
+      .bindPopup('<strong>Los Angeles</strong><br>Start point');
+
+    const irvineMarker = L.circleMarker(irvine, blueCircleStyle)
+      .addTo(map)
+      .bindPopup('<strong>Irvine</strong><br>End point');
+
+    const route = L.polyline([la, irvine], {
+      color: '#2563eb',
+      weight: 4,
+      opacity: 0.9,
+      lineCap: 'round'
+    }).addTo(map);
+
+    const group = L.featureGroup([laMarker, irvineMarker, route]);
+    map.fitBounds(group.getBounds().pad(0.35));
+  </script>
+</body>
+</html>
